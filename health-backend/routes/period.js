@@ -3,6 +3,7 @@ const router = express.Router();
 const PeriodLog = require('../models/PeriodLog');
 const User = require('../models/User');
 
+
 // บันทึกข้อมูล (เช็คเพศก่อน)
 router.post('/save-log', async (req, res) => {
     try {
@@ -18,7 +19,7 @@ router.post('/save-log', async (req, res) => {
 
         const newLog = new PeriodLog({
             userId,
-            userName, // ✨ บันทึกชื่อลงไปใน Log ด้วย
+            userName, 
             lastDate,
             duration,
             mood,

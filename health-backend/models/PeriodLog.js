@@ -1,8 +1,12 @@
-const mongoose = require('mongoose');
+const mongoose = require('mongoose'); // <--- สำคัญมาก: ต้องมีบรรทัดนี้
 
 const periodLogSchema = new mongoose.Schema({
-    userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-    userName: { type: String }, // เพิ่มฟิลด์นี้เข้าไปเพื่อเก็บชื่อคนบันทึก
+    userId: { 
+        type: mongoose.Schema.Types.ObjectId, 
+        ref: 'User', 
+        required: true 
+    },
+    userName: { type: String }, 
     lastDate: { type: Date, required: true },
     duration: { type: Number, default: 5 },
     mood: { type: String, enum: ['😊', '😡', '😢', '😴'] },
