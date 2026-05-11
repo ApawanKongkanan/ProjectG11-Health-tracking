@@ -4,7 +4,6 @@ const { verifyToken } = require('../middleware/auth');
 const PeriodLog = require('../models/PeriodLog');
 const User = require('../models/User');
 
-// บันทึกข้อมูล (เช็คเพศก่อน)
 router.post('/save-log', verifyToken, async (req, res) => {
     try {
         const userId = req.user._id;
@@ -14,7 +13,7 @@ router.post('/save-log', verifyToken, async (req, res) => {
         if (!user || user.biologicalSex === 'Male') {
             return res.status(403).json({
                 success: false,
-                message: "ฟีเจอร์นี้สำหรับผู้ใช้งานระบุเพศหญิงเท่านั้น"
+                message: "This feature is for female users only"
             });
         }
 
@@ -28,7 +27,7 @@ router.post('/save-log', verifyToken, async (req, res) => {
         });
 
         await newLog.save();
-        res.status(200).json({ success: true, message: "บันทึกสำเร็จ" });
+        res.status(200).json({ success: true, message: "Saved successfully" });
     } catch (err) {
         res.status(500).json({ success: false, error: err.message });
     }

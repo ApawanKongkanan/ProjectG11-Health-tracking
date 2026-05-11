@@ -41,8 +41,8 @@ if (currentUser?._id) {
 };
 
 const handleSaveLog = async () => {
-    if (!selectedMood) return alert("กรุณาเลือกอารมณ์ก่อนบันทึกค่ะ");
-    if (!config.lastDate) return alert("กรุณาตั้งค่าวันแรกของเมนส์ล่าสุดก่อนค่ะ");
+    if (!selectedMood) return alert("Please select a mood before saving.");
+    if (!config.lastDate) return alert("Please set your last period start date first.");
 
     const logData = {
         lastDate: config.lastDate,
@@ -54,24 +54,24 @@ const handleSaveLog = async () => {
     try {
         const response = await api.post('/period/save-log', logData);
         if (response.data.success) {
-            alert("✨ บันทึกข้อมูลสำเร็จ!");
+            alert("✨ Saved successfully!");
             setSelectedMood(null);
         } else {
-            alert("บันทึกไม่สำเร็จ: " + (response.data.message || "Unknown Error"));
+            alert("Save failed: " + (response.data.message || "Unknown Error"));
         }
     } catch (error) {
-        alert("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้: " + (error.response?.data?.message || error.message));
+        alert("Cannot connect to server: " + (error.response?.data?.message || error.message));
     }
 };
 
-  // --- 1. ตรวจสอบเพศ (ต้องเช็คก่อน Return Component อื่นๆ) ---
+  // --- 1. Gender check (must check before returning other components) ---
   if (currentUser?.biologicalSex === 'Male') {
     return (
       <div className="max-w-xl mx-auto mt-20 p-12 bg-white rounded-[3.5rem] shadow-xl text-center border border-gray-100 font-sans">
         <div className="text-7xl mb-6">🔒</div>
-        <h2 className="text-2xl font-black text-gray-800 mb-4">ฟีเจอร์จำกัดการเข้าถึง</h2>
-        <p className="text-gray-400 font-medium">ขออภัยครับ ระบบติดตามรอบเดือนออกแบบมาเพื่อผู้ใช้งานเพศหญิงเท่านั้น</p>
-        <button className="mt-8 text-[#219B72] font-black uppercase text-xs tracking-widest">กลับหน้าหลัก</button>
+        <h2 className="text-2xl font-black text-gray-800 mb-4">Access Restricted</h2>
+        <p className="text-gray-400 font-medium">Sorry, the period tracking system is designed for female users only.</p>
+        <button className="mt-8 text-[#219B72] font-black uppercase text-xs tracking-widest">Back to Home</button>
       </div>
     );
   }
@@ -127,42 +127,42 @@ const handleSaveLog = async () => {
     return days;
   };
 
-  // --- ส่วนหน้าตั้งค่า ---
+  // --- Setup Screen ---
   if (!isSetupComplete) {
     return (
       <div className="flex items-center justify-center min-h-[60vh] animate-in fade-in zoom-in duration-500 font-sans">
         <div className="max-w-xl w-full bg-white p-10 rounded-[3rem] shadow-2xl border border-gray-50">
-          <h2 className="text-2xl font-black text-gray-900 mb-8 text-center">ตั้งค่าข้อมูลสุขภาพ ✨</h2>
+          <h2 className="text-2xl font-black text-gray-900 mb-8 text-center">Health Setup ✨</h2>
           <form onSubmit={handleSaveSetup} className="space-y-6">
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <label className="block text-[10px] font-black text-gray-400 mb-2 uppercase">อายุ (ปี)</label>
+                <label className="block text-[10px] font-black text-gray-400 mb-2 uppercase">Age (years)</label>
                 <input type="number" className="w-full p-4 bg-gray-50 rounded-2xl border-none font-bold"
                   value={config.age} onChange={(e) => setConfig({...config, age: e.target.value})} />
               </div>
               <div>
-                <label className="block text-[10px] font-black text-[#219B72] mb-2 uppercase">วันแรกของเมนส์ล่าสุด</label>
+                <label className="block text-[10px] font-black text-[#219B72] mb-2 uppercase">Last Period Start Date</label>
                 <input type="date" className="w-full p-4 bg-gray-50 rounded-2xl border-none font-bold text-sm" 
                   value={config.lastDate} onChange={(e) => setConfig({...config, lastDate: e.target.value})} />
               </div>
             </div>
             
             <div className="bg-blue-50/50 p-6 rounded-3xl border border-blue-100 space-y-4">
-              <label className="block text-[10px] font-black text-blue-500 uppercase tracking-widest">การคุมกำเนิด</label>
+              <label className="block text-[10px] font-black text-blue-500 uppercase tracking-widest">Birth Control</label>
               <select className="w-full p-4 bg-white rounded-2xl border-none font-bold text-sm"
                 value={config.birthControl} onChange={(e) => setConfig({...config, birthControl: e.target.value})}>
-                <option value="none">ไม่ได้กินยาคุม</option>
-                <option value="21-pills">ยาคุมแบบ 21 เม็ด</option>
-                <option value="28-pills">ยาคุมแบบ 28 เม็ด</option>
+                <option value="none">Not taking pills</option>
+                <option value="21-pills">21-day pills</option>
+                <option value="28-pills">28-day pills</option>
               </select>
               <div>
-                <label className="block text-[10px] font-black text-gray-400 mb-2">วันนี้เป็นเม็ดที่เท่าไหร่?</label>
+                <label className="block text-[10px] font-black text-gray-400 mb-2">Which pill day today?</label>
                 <input type="number" className="w-full p-4 bg-white rounded-2xl border-none font-bold"
                   value={config.pillCount} onChange={(e) => setConfig({...config, pillCount: e.target.value})} />
               </div>
             </div>
             <button type="submit" className="w-full bg-[#219B72] text-white py-5 rounded-[2rem] font-black shadow-lg hover:bg-[#1a7d5c] transition-all">
-              บันทึกและเริ่มใช้งาน 🚀
+              Save & Get Started 🚀
             </button>
           </form>
         </div>
@@ -170,32 +170,32 @@ const handleSaveLog = async () => {
     );
   }
 
-  // --- ส่วนหน้าแสดงผล ---
+  // --- Display Screen ---
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-20 animate-in slide-in-from-bottom-4 duration-700 font-sans">
       <div className="bg-[#219B72] p-10 rounded-[3.5rem] text-white shadow-2xl relative overflow-hidden">
         <div className="flex flex-col md:flex-row justify-between items-center gap-6 relative z-10">
           <div>
-            <p className="text-white/70 text-[10px] font-black uppercase tracking-[0.2em] mb-2">คาดการณ์ประจำเดือนรอบถัดไป</p>
+            <p className="text-white/70 text-[10px] font-black uppercase tracking-[0.2em] mb-2">Next Period Prediction</p>
             <h2 className="text-6xl font-black">
-              {nextStartDate ? nextStartDate.toLocaleDateString('th-TH', { day: 'numeric', month: 'long' }) : "-"}
+              {nextStartDate ? nextStartDate.toLocaleDateString('en-US', { day: 'numeric', month: 'long' }) : "-"}
             </h2>
             <div className="mt-4 flex flex-wrap gap-2">
-               <Badge label={`📅 มาประมาณ ${config.duration} วัน`} />
-               <Badge label={`💊 ยาคุมเม็ดที่: ${config.pillCount}`} color="bg-blue-400" />
+               <Badge label={`📅 ~${config.duration} days`} />
+               <Badge label={`💊 Pill day: ${config.pillCount}`} color="bg-blue-400" />
             </div>
           </div>
           <button onClick={() => setIsSetupComplete(false)} className="px-6 py-3 bg-white/10 hover:bg-white/20 rounded-2xl text-[10px] font-black uppercase border border-white/20">
-              แก้ไขข้อมูล
+              Edit Info
           </button>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 bg-white p-8 rounded-[3rem] shadow-sm border border-gray-100">
-           <h3 className="font-black text-gray-800 mb-2">ปฏิทินรอบเดือน</h3>
+           <h3 className="font-black text-gray-800 mb-2">Period Calendar</h3>
            <p className="text-xs text-gray-400 font-bold mb-6">
-             {nextStartDate ? nextStartDate.toLocaleDateString('th-TH', { month: 'long', year: 'numeric' }) : ''}
+             {nextStartDate ? nextStartDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : ''}
            </p>
            <div className="grid grid-cols-7 gap-2 text-center text-[10px] font-black text-gray-400 mb-4">
               {['S','M','T','W','T','F','S'].map(d => <div key={d}>{d}</div>)}
@@ -213,7 +213,7 @@ const handleSaveLog = async () => {
         </div>
 
         <div className="bg-white p-8 rounded-[3rem] shadow-sm border border-gray-100 space-y-6">
-           <h3 className="font-black text-gray-800 text-center">บันทึกวันนี้</h3>
+           <h3 className="font-black text-gray-800 text-center">Log Today</h3>
            <div className="flex justify-around bg-gray-50 p-4 rounded-3xl">
               {['😊', '😡', '😢', '😴'].map(e => (
                 <button key={e} onClick={() => setSelectedMood(e)} className={`text-3xl transition-all ${selectedMood === e ? 'scale-125' : 'grayscale opacity-30'}`}>{e}</button>
@@ -222,15 +222,15 @@ const handleSaveLog = async () => {
            <div className="bg-[#f0f9f6] p-5 rounded-3xl">
               <p className="text-[10px] font-black text-[#219B72] uppercase mb-1">Health Tip</p>
               <p className="text-[11px] font-bold text-gray-600 leading-relaxed">
-                การปวดประจำเดือนเกิดจากมดลูกบีบตัวเพื่อไล่เลือดออก หากปวดมากควรพักผ่อนหรือทานยาบรรเทา
+                Menstrual cramps occur when the uterus contracts to expel blood. If the pain is severe, rest or take pain relievers.
               </p>
            </div>
-           {/* เพิ่ม onClick เข้าไปเพื่อให้กดบันทึกได้จริง */}
-           <button 
-             onClick={handleSaveLog} 
+           {/* Add onClick to enable actual saving */}
+           <button
+             onClick={handleSaveLog}
              className="w-full bg-[#219B72] text-white py-5 rounded-3xl font-black text-sm shadow-lg hover:shadow-xl transition-all"
            >
-             บันทึกข้อมูล
+             Save Log
            </button>
         </div>
       </div>

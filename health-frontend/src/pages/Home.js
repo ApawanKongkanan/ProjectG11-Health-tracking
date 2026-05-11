@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import PeriodTracker from './PeriodTracker';
+import ExerciseTracker from './ExerciseTracker';
 
 function Home() {
   const navigate = useNavigate();
-  const [user, setUser] = useState(null); // ใช้ตัวแปรเดียวพอ
+  const [user, setUser] = useState(null);
   const [activeTab, setActiveTab] = useState('dash');
 
   useEffect(() => {
@@ -45,6 +46,7 @@ const handleLogout = () => {
             <NavHeaderItem icon="😊" label="Mood" active={activeTab === 'mood'} onClick={() => setActiveTab('mood')} />
             <NavHeaderItem icon="😴" label="Sleep" active={activeTab === 'sleep'} onClick={() => setActiveTab('sleep')} />
             <NavHeaderItem icon="💧" label="Water" active={activeTab === 'water'} onClick={() => setActiveTab('water')} />
+            <NavHeaderItem icon="💪" label="Exercise" active={activeTab === 'exercise'} onClick={() => setActiveTab('exercise')} />
             <NavHeaderItem icon="🏃" label="Workout" active={activeTab === 'work'} onClick={() => setActiveTab('work')} />
 {user?.biologicalSex === 'Female' && (
   <NavHeaderItem icon="🩸" label="Period" active={activeTab === 'period'} onClick={() => setActiveTab('period')} isPrivate />
@@ -69,12 +71,11 @@ const handleLogout = () => {
       {/* --- 2. MAIN CONTENT AREA --- */}
       <main className="max-w-7xl mx-auto p-6 md:p-10">
         
-        {/* เช็คเงื่อนไขการแสดงผลหน้าจอ */}
         {activeTab === 'period' ? (
-          /* หน้าประจำเดือน (คุมเกมเอง) */
           <PeriodTracker />
+        ) : activeTab === 'exercise' ? (
+          <ExerciseTracker />
         ) : (
-          /* หน้า Dashboard หลัก */
           <div className="animate-in fade-in slide-in-from-top-4 duration-700">
             <div className="mb-8 md:mb-10 text-center md:text-left">
               <h1 className="text-2xl md:text-4xl font-black text-gray-900 leading-tight tracking-tight">Welcome, {user.name}! 👋</h1>
@@ -90,7 +91,6 @@ const handleLogout = () => {
             </div>
 
             {/* Analysis & Goals Section */}
-{/* เปลี่ยนจาก grid-cols-2 เป็น grid-cols-1 */}
 <div className="grid grid-cols-1 gap-6 md:gap-8"> 
   <div className="bg-white p-6 md:p-8 rounded-[2.5rem] shadow-sm border border-gray-100">
     <h3 className="font-bold text-lg mb-6 flex items-center gap-2 tracking-tight italic"><span>📅</span> Weekly Sleep Analysis</h3>
@@ -109,6 +109,7 @@ const handleLogout = () => {
         <BottomNavItem icon="😊" label="Mood" active={activeTab === 'mood'} onClick={() => setActiveTab('mood')} />
         <BottomNavItem icon="😴" label="Sleep" active={activeTab === 'sleep'} onClick={() => setActiveTab('sleep')} />
         <BottomNavItem icon="💧" label="Water" active={activeTab === 'water'} onClick={() => setActiveTab('water')} />
+        <BottomNavItem icon="💪" label="Exercise" active={activeTab === 'exercise'} onClick={() => setActiveTab('exercise')} />
         <BottomNavItem icon="🏃" label="Work" active={activeTab === 'work'} onClick={() => setActiveTab('work')} />
 {user?.biologicalSex === 'Female' && (
   <BottomNavItem icon="🩸" label="Period" active={activeTab === 'period'} onClick={() => setActiveTab('period')} />
