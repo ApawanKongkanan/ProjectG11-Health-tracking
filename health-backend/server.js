@@ -4,7 +4,8 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 const authRoutes = require('./routes/auth');
 const periodRoutes = require('./routes/period');
-const exerciseRoutes = require('./routes/exercise'); 
+const exerciseRoutes = require('./routes/exercise');
+const goalRoutes = require('./routes/goals'); 
 
 const app = express();
 
@@ -24,6 +25,7 @@ mongoose.connect(dbURI)
 app.use('/api/auth', authRoutes);
 app.use('/api/period', periodRoutes);
 app.use('/api/exercise', exerciseRoutes);
+app.use('/api/goals', goalRoutes);
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
