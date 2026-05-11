@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import PeriodTracker from './PeriodTracker';
 import ExerciseTracker from './ExerciseTracker';
+import GoalSetting from './GoalSetting';
 
 function Home() {
   const navigate = useNavigate();
@@ -47,6 +48,7 @@ const handleLogout = () => {
             <NavHeaderItem icon="😴" label="Sleep" active={activeTab === 'sleep'} onClick={() => setActiveTab('sleep')} />
             <NavHeaderItem icon="💧" label="Water" active={activeTab === 'water'} onClick={() => setActiveTab('water')} />
             <NavHeaderItem icon="💪" label="Exercise" active={activeTab === 'exercise'} onClick={() => setActiveTab('exercise')} />
+            <NavHeaderItem icon="🎯" label="Goals" active={activeTab === 'goals'} onClick={() => setActiveTab('goals')} />
             <NavHeaderItem icon="🏃" label="Workout" active={activeTab === 'work'} onClick={() => setActiveTab('work')} />
 {user?.biologicalSex === 'Female' && (
   <NavHeaderItem icon="🩸" label="Period" active={activeTab === 'period'} onClick={() => setActiveTab('period')} isPrivate />
@@ -75,6 +77,8 @@ const handleLogout = () => {
           <PeriodTracker />
         ) : activeTab === 'exercise' ? (
           <ExerciseTracker />
+        ) : activeTab === 'goals' ? (
+          <GoalSetting />
         ) : (
           <div className="animate-in fade-in slide-in-from-top-4 duration-700">
             <div className="mb-8 md:mb-10 text-center md:text-left">
@@ -110,6 +114,7 @@ const handleLogout = () => {
         <BottomNavItem icon="😴" label="Sleep" active={activeTab === 'sleep'} onClick={() => setActiveTab('sleep')} />
         <BottomNavItem icon="💧" label="Water" active={activeTab === 'water'} onClick={() => setActiveTab('water')} />
         <BottomNavItem icon="💪" label="Exercise" active={activeTab === 'exercise'} onClick={() => setActiveTab('exercise')} />
+        <BottomNavItem icon="🎯" label="Goals" active={activeTab === 'goals'} onClick={() => setActiveTab('goals')} />
         <BottomNavItem icon="🏃" label="Work" active={activeTab === 'work'} onClick={() => setActiveTab('work')} />
 {user?.biologicalSex === 'Female' && (
   <BottomNavItem icon="🩸" label="Period" active={activeTab === 'period'} onClick={() => setActiveTab('period')} />
