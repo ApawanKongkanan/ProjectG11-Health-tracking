@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-
+import api from '../utils/api';
 
 function PeriodTracker() {
   const [isSetupComplete, setIsSetupComplete] = useState(false);
@@ -43,31 +43,24 @@ if (currentUser?._id) {
 const handleSaveLog = async () => {
     if (!selectedMood) return alert("กรุณาเลือกอารมณ์ก่อนบันทึกค่ะ");
     if (!config.lastDate) return alert("กรุณาตั้งค่าวันแรกของเมนส์ล่าสุดก่อนค่ะ");
-const logData = {
-        userId: currentUser._id,
-        userName: currentUser.name, // ✨ ส่งชื่อจาก currentUser ไปด้วย
+
+    const logData = {
         lastDate: config.lastDate,
         duration: config.duration,
         mood: selectedMood,
         pillCount: config.pillCount
     };
 
-try {
-      const response = await fetch('http://localhost:5000/api/period/save-log', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(logData)
-      });
-      
-      const result = await response.json();
-      if (result.success || response.ok) {
-        alert("✨ บันทึกข้อมูลสำเร็จ!");
-        setSelectedMood(null); // ล้างค่าหลังบันทึก
-      } else {
-        alert(" บันทึกไม่สำเร็จ: " + (result.message || "Unknown Error"));
-      }
+    try {
+        const response = await api.post('/period/save-log', logData);
+        if (response.data.success) {
+            alert("✨ บันทึกข้อมูลสำเร็จ!");
+            setSelectedMood(null);
+        } else {
+            alert("บันทึกไม่สำเร็จ: " + (response.data.message || "Unknown Error"));
+        }
     } catch (error) {
-        alert("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้");
+        alert("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้: " + (error.response?.data?.message || error.message));
     }
 };
 
@@ -100,6 +93,39 @@ try {
   };
 
   const nextStartDate = getNextPeriodStartDate();
+
+  const getCalendarDays = () => {
+    if (!nextStartDate) return [];
+
+    const year = nextStartDate.getFullYear();
+    const month = nextStartDate.getMonth();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const firstDayOfMonth = new Date(year, month, 1).getDay(); // 0 = Sunday
+
+    const days = [];
+    for (let i = 0; i < firstDayOfMonth; i++) {
+      days.push({ day: null, isToday: false, isPeriodDay: false });
+    }
+
+    for (let i = 1; i <= daysInMonth; i++) {
+      const date = new Date(year, month, i);
+      const today = new Date();
+      const isToday = date.toDateString() === today.toDateString();
+
+      let isPeriodDay = false;
+      if (nextStartDate) {
+        const start = new Date(nextStartDate);
+        const end = new Date(start);
+        end.setDate(start.getDate() + parseInt(config.duration) - 1);
+        if (date >= start && date <= end) {
+          isPeriodDay = true;
+        }
+      }
+
+      days.push({ day: i, isToday, isPeriodDay });
+    }
+    return days;
+  };
 
   // --- ส่วนหน้าตั้งค่า ---
   if (!isSetupComplete) {
@@ -167,33 +193,22 @@ try {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 bg-white p-8 rounded-[3rem] shadow-sm border border-gray-100">
-           <h3 className="font-black text-gray-800 mb-6">ปฏิทินรอบเดือน</h3>
+           <h3 className="font-black text-gray-800 mb-2">ปฏิทินรอบเดือน</h3>
+           <p className="text-xs text-gray-400 font-bold mb-6">
+             {nextStartDate ? nextStartDate.toLocaleDateString('th-TH', { month: 'long', year: 'numeric' }) : ''}
+           </p>
            <div className="grid grid-cols-7 gap-2 text-center text-[10px] font-black text-gray-400 mb-4">
               {['S','M','T','W','T','F','S'].map(d => <div key={d}>{d}</div>)}
            </div>
            <div className="grid grid-cols-7 gap-2">
-              {[...Array(31)].map((_, i) => {
-                const day = i + 1;
-                const isToday = day === new Date().getDate();
-                
-                let isPeriodDay = false;
-                if (nextStartDate) {
-                  const start = nextStartDate.getDate();
-                  const end = start + (parseInt(config.duration) - 1);
-                  if (day >= start && day <= end && new Date().getMonth() === nextStartDate.getMonth()) {
-                    isPeriodDay = true;
-                  }
-                }
-
-                return (
-                  <div key={i} className={`h-12 flex items-center justify-center rounded-2xl text-sm font-black transition-all
-                    ${isToday ? 'border-2 border-[#219B72] text-[#219B72]' : ''}
-                    ${isPeriodDay ? 'bg-red-500 text-white shadow-lg scale-105' : 'bg-gray-50 text-gray-400'}
-                  `}>
-                    {day}
-                  </div>
-                );
-              })}
+              {getCalendarDays().map((item, i) => (
+                <div key={i} className={`h-12 flex items-center justify-center rounded-2xl text-sm font-black transition-all
+                  ${item.isToday ? 'border-2 border-[#219B72] text-[#219B72]' : ''}
+                  ${item.isPeriodDay ? 'bg-red-500 text-white shadow-lg scale-105' : item.day ? 'bg-gray-50 text-gray-400' : ''}
+                `}>
+                  {item.day || ''}
+                </div>
+              ))}
            </div>
         </div>
 
