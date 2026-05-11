@@ -4,6 +4,7 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 const authRoutes = require('./routes/auth');
 const periodRoutes = require('./routes/period'); 
+const moodRoutes = require('./routes/mood');
 
 const app = express();
 
@@ -22,6 +23,7 @@ mongoose.connect(dbURI)
 // เรียกใช้งาน Route
 app.use('/api/auth', authRoutes);
 app.use('/api/period', periodRoutes);
+app.use('/api/mood', moodRoutes);
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
