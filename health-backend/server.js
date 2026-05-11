@@ -8,7 +8,10 @@ const periodRoutes = require('./routes/period');
 const app = express();
 
 // Middleware
-app.use(cors());
+app.use(cors({
+    origin: process.env.CLIENT_URL || 'http://localhost:3000',
+    credentials: true
+}));
 app.use(express.json()); 
 
 // การเชื่อมต่อ MongoDB (เลือกใช้อย่างใดอย่างหนึ่ง)

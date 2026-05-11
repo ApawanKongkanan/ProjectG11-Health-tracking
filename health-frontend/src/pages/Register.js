@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api from '../utils/api';
 
 function Register() {
   // --- State management ---
@@ -10,28 +10,28 @@ function Register() {
   const [sex, setSex] = useState(''); 
   const navigate = useNavigate();
 
-const handleRegister = async (e) => {
-  e.preventDefault();
-  if (!sex) return alert("Please select your biological sex.");
+  const handleRegister = async (e) => {
+    e.preventDefault();
+    if (!sex) return alert("Please select your biological sex.");
 
-  try {
-    const response = await axios.post('http://localhost:5000/api/auth/register', {
-      name: fullName,
-      email: email,
-      password: password,
-      biologicalSex: sex
-    });
+    try {
+      const response = await api.post('/auth/register', {
+        name: fullName,
+        email: email,
+        password: password,
+        biologicalSex: sex
+      });
 
+      const userData = response.data.user;
+      const token = response.data.token;
+      localStorage.setItem('user', JSON.stringify({ ...userData, token }));
 
-const userData = response.data.user; // ดึงก้อนที่เราเพิ่งแก้ตะกี้มา
-localStorage.setItem('user', JSON.stringify(userData)); // บันทึกลงเครื่องทันที
-
-    alert('Registration Successful!');
-    navigate('/home'); 
-  } catch (err) {
-    alert('Registration Failed: ' + (err.response?.data?.message || 'Error occurred'));
-  }
-};
+      alert('Registration Successful!');
+      navigate('/home'); 
+    } catch (err) {
+      alert('Registration Failed: ' + (err.response?.data?.message || 'Error occurred'));
+    }
+  };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#F9F3F3] p-4">
